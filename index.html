@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบแบบประเมินความพึงพอใจในการอบรม</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- SheetJS (xlsx.full.min.js) สำหรับดาวน์โหลด Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Sarabun', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen py-10 px-4">
+
+    <div class="max-w-5xl mx-auto space-y-8">
+        
+        <!-- แถบสลับหน้าจอ (Navigation) -->
+        <div class="flex justify-center space-x-4 bg-white p-2 rounded-xl shadow-sm max-w-md mx-auto">
+            <button id="navFormBtn" onclick="switchTab('form')" class="flex-1 py-2 px-4 rounded-lg font-bold text-sm transition duration-200 bg-indigo-600 text-white cursor-pointer">
+                📝 หน้าทำแบบประเมิน
+            </button>
+            <button id="navDashBtn" onclick="switchTab('dash')" class="flex-1 py-2 px-4 rounded-lg font-bold text-sm transition duration-200 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">
+                📊 สรุปภาพรวมหลักสูตร
+            </button>
+        </div>
+
+        <!-- ==================== หน้าที่ 1: ฟอร์มทำแบบประเมิน ==================== -->
+        <div id="formTab" class="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-700 p-8 text-white text-center">
+                <!-- ตั้งชื่อหลักสูตรตรงนี้ -->
+                <div class="mb-2">
+                    <span class="text-xs uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full text-blue-100 font-semibold">แบบประเมินความพึงพอใจ</span>
+                </div>
+                <h1 id="displayCourseName" class="text-2xl md:text-3xl font-bold mb-2">การปฏิบัติงานบนที่สูง สำหรับผู้ปฏิบัติงาน รุ่น 1</h1>
+                <p id="displayCourseDate" class="text-blue-100 text-sm opacity-90">วันที่อบรม: 19/03/2026</p>
+                
+                <!-- เกณฑ์คะแนน -->
+                <div class="mt-6 bg-white/10 backdrop-blur-md rounded-lg p-4 inline-block text-left text-xs md:text-sm">
+                    <span class="font-bold block mb-1 text-center text-yellow-300">เกณฑ์คะแนนเฉลี่ย:</span>
+                    <div class="grid grid-cols-2 gap-x-6 gap-y-1">
+                        <div>⭐ 4 คะแนน = ดีมาก (3.51 - 4.00)</div>
+                        <div>⭐ 3 คะแนน = ดี (2.51 - 3.50)</div>
+                        <div>⭐ 2 คะแนน = พอใช้ (1.51 - 2.50)</div>
+                        <div>⭐ 1 คะแนน = ปรับปรุง (1.00 - 1.50)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <form id="evaluationForm" class="p-6 md:p-8 space-y-8">
+                
+                <!-- Section 1 หลักสูตร -->
+                <div class="space-y-4">
+                    <h2 class="text-xl font-bold text-indigo-900 border-b-2 border-indigo-100 pb-2">Section 1: ด้านหลักสูตร</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 text-sm">
+                                    <th class="p-3 w-1/2">รายการประเมิน</th>
+                                    <th class="p-3 text-center w-12">4 (ดีมาก)</th>
+                                    <th class="p-3 text-center w-12">3 (ดี)</th>
+                                    <th class="p-3 text-center w-12">2 (พอใช้)</th>
+                                    <th class="p-3 text-center w-12">1 (ปรับปรุง)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">1. หลักสูตรตรงกับความสนใจของท่าน</td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q1" value="4" required class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q1" value="3" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q1" value="2" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q1" value="1" class="w-4 h-4 text-blue-600"></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">2. เนื้อหาการอบรมสอดคล้องกับวัตถุประสงค์ของหลักสูตร</td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q2" value="4" required class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q2" value="3" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q2" value="2" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q2" value="1" class="w-4 h-4 text-blue-600"></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">3. เอกสารหรือสื่อประกอบสอดคล้องกับวัตถุประสงค์ของหลักสูตร</td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q3" value="4" required class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q3" value="3" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q3" value="2" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q3" value="1" class="w-4 h-4 text-blue-600"></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">4. ท่านสามารถนำความรู้ที่ได้ไปใช้ประโยชน์ต่อตนเองและหน่วยงาน</td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q4" value="4" required class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q4" value="3" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q4" value="2" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q4" value="1" class="w-4 h-4 text-blue-600"></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">5. ความรู้ความเข้าใจที่ท่านได้รับหลังจบการอบรม</td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q5" value="4" required class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q5" value="3" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q5" value="2" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q5" value="1" class="w-4 h-4 text-blue-600"></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">6. เวลาที่ใช้ในการอบรม</td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q6" value="4" required class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q6" value="3" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q6" value="2" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s1_q6" value="1" class="w-4 h-4 text-blue-600"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Section 2 วิทยากร -->
+                <div class="space-y-4">
+                    <h2 class="text-xl font-bold text-indigo-900 border-b-2 border-indigo-100 pb-2">Section 2: ด้านวิทยากร</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 text-sm">
+                                    <th class="p-3 w-1/2">รายการประเมิน</th>
+                                    <th class="p-3 text-center w-12">4</th>
+                                    <th class="p-3 text-center w-12">3</th>
+                                    <th class="p-3 text-center w-12">2</th>
+                                    <th class="p-3 text-center w-12">1</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">1. มีความรู้และประสบการณ์ตรงกับหลักสูตรที่สอน</td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q1" value="4" required class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q1" value="3" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q1" value="2" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q1" value="1" class="w-4 h-4 text-blue-600"></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">2. มีเทคนิคและวิธีการฝึกอบรมที่น่าสนใจ เข้าใจง่าย ก่อเกิดการเรียนรู้</td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q2" value="4" required class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q2" value="3" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q2" value="2" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q2" value="1" class="w-4 h-4 text-blue-600"></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">3. มีการอธิบายและยกตัวอย่างได้ชัดเจน</td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q3" value="4" required class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q3" value="3" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q3" value="2" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q3" value="1" class="w-4 h-4 text-blue-600"></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">4. ลำดับการบรรยายเนื้อหาเข้าใจง่าย ต่อเนื่อง</td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q4" value="4" required class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q4" value="3" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q4" value="2" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q4" value="1" class="w-4 h-4 text-blue-600"></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">5. วิทยากรมีการตอบข้อซักถามได้ตรงประเด็น</td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q5" value="4" required class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q5" value="3" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q5" value="2" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q5" value="1" class="w-4 h-4 text-blue-600"></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">6. การรักษาเวลาของวิทยากร</td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q6" value="4" required class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q6" value="3" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q6" value="2" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s2_q6" value="1" class="w-4 h-4 text-blue-600"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Section 3 สถานที่ -->
+                <div class="space-y-4">
+                    <h2 class="text-xl font-bold text-indigo-900 border-b-2 border-indigo-100 pb-2">Section 3: ด้านสถานที่และสิ่งอำนวยความสะดวก</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 text-sm">
+                                    <th class="p-3 w-1/2">รายการประเมิน</th>
+                                    <th class="p-3 text-center w-12">4</th>
+                                    <th class="p-3 text-center w-12">3</th>
+                                    <th class="p-3 text-center w-12">2</th>
+                                    <th class="p-3 text-center w-12">1</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">1. ความพร้อมของสถานที่อบรมและสภาแวดล้อมโดยรอบ</td>
+                                    <td class="p-3 text-center"><input type="radio" name="s3_q1" value="4" required class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s3_q1" value="3" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s3_q1" value="2" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s3_q1" value="1" class="w-4 h-4 text-blue-600"></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">2. ความพร้อมของอุปกรณ์โสตทัศนูปกรณ์ เช่น ไมโครโฟน ลำโพง จอภาพ</td>
+                                    <td class="p-3 text-center"><input type="radio" name="s3_q2" value="4" required class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s3_q2" value="3" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s3_q2" value="2" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s3_q2" value="1" class="w-4 h-4 text-blue-600"></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">3. ความพึงพอใจต่ออาหาร</td>
+                                    <td class="p-3 text-center"><input type="radio" name="s3_q3" value="4" required class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s3_q3" value="3" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s3_q3" value="2" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s3_q3" value="1" class="w-4 h-4 text-blue-600"></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">4. ความพึงพอใจต่อของว่างและเครื่องดื่ม</td>
+                                    <td class="p-3 text-center"><input type="radio" name="s3_q4" value="4" required class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s3_q4" value="3" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s3_q4" value="2" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s3_q4" value="1" class="w-4 h-4 text-blue-600"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Section 4 หน่วยงาน HRD -->
+                <div class="space-y-4">
+                    <h2 class="text-xl font-bold text-indigo-900 border-b-2 border-indigo-100 pb-2">Section 4: ด้านหน่วยงาน HRD</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 text-sm">
+                                    <th class="p-3 w-1/2">รายการประเมิน</th>
+                                    <th class="p-3 text-center w-12">4</th>
+                                    <th class="p-3 text-center w-12">3</th>
+                                    <th class="p-3 text-center w-12">2</th>
+                                    <th class="p-3 text-center w-12">1</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">1. การติดต่อประสานงานก่อนเข้ารับการฝึกอบรม</td>
+                                    <td class="p-3 text-center"><input type="radio" name="s4_q1" value="4" required class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s4_q1" value="3" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s4_q1" value="2" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s4_q1" value="1" class="w-4 h-4 text-blue-600"></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">2. การบริการและการอำนวยความสะดวก</td>
+                                    <td class="p-3 text-center"><input type="radio" name="s4_q2" value="4" required class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s4_q2" value="3" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s4_q2" value="2" class="w-4 h-4 text-blue-600"></td>
+                                    <td class="p-3 text-center"><input type="radio" name="s4_q2" value="1" class="w-4 h-4 text-blue-600"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ปุ่มส่งฟอร์ม -->
+                <div class="text-center pt-4">
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg transition duration-200 cursor-pointer text-base">
+                        💾 ส่งผลประเมินของท่าน
+                    </button>
+                </div>
+            </form>
+        </div>
+
+
+        <!-- ==================== หน้าที่ 2: แดชบอร์ดสรุปภาพรวมสำหรับหลังบ้าน ==================== -->
+        <div id="dashboardTab" class="bg-white rounded-2xl shadow-xl p-6 md:p-8 space-y-6 hidden">
+            
+            <!-- ตั้งค่าหลักสูตร -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+                <h3 class="font-bold text-slate-800 text-base">⚙️ ตั้งค่าข้อมูลหลักสูตร (หลังบ้าน)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อหลักสูตร</label>
+                        <input type="text" id="inputCourseName" value="การปฏิบัติงานบนที่สูง สำหรับผู้ปฏิบัติงาน รุ่น 1" class="w-full p-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่อบรม</label>
+                        <input type="text" id="inputCourseDate" value="19/03/2026" class="w-full p-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                </div>
+                <button onclick="updateCourseInfo()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold py-2 px-4 rounded-lg cursor-pointer">
+                    อัปเดตชื่อหลักสูตร
+                </button>
+            </div>
+
+            <!-- ส่วนหัวสรุปแดชบอร์ด -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900" id="dashTitle">ตารางสรุปผลค่าเฉลี่ยภาพรวม</h2>
+                    <p class="text-slate-500 text-sm">จำนวนผู้ตอบแบบประเมินในระบบขณะนี้: <span id="respondentCount" class="font-bold text-indigo-600">0</span> คน</p>
+                </div>
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <button onclick="downloadExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold py-2.5 px-4 rounded-xl shadow transition flex-1 sm:flex-none cursor-pointer text-center">
+                        🟢 ดาวน์โหลดเป็นไฟล์ Excel (.xlsx)
+                    </button>
+                    <button onclick="clearData()" class="bg-rose-500 hover:bg-rose-600 text-white text-sm font-bold py-2.5 px-3 rounded-xl transition cursor-pointer" title="ล้างข้อมูลใหม่หมด">
+                        🗑️ ล้างข้อมูล
+                    </button>
+                </div>
+            </div>
+
+            <!-- ตารางสรุปผลลัพธ์เหมือนในรูปภาพตัวอย่าง -->
+            <div class="overflow-x-auto">
+                <table id="summaryExcelTable" class="w-full text-left border-collapse border border-slate-200">
+                    <thead>
+                        <tr class="bg-blue-600 text-white text-sm">
+                            <th class="p-3 border border-blue-700 text-center w-24">Section</th>
+                            <th class="p-3 border border-blue-700 text-center w-16">ลำดับที่</th>
+                            <th class="p-3 border border-blue-700">รายการ</th>
+                            <th class="p-3 border border-blue-700 text-center w-28">ค่าเฉลี่ย</th>
+                            <th class="p-3 border border-blue-700 text-center w-32">แปลความหมาย</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-sm divide-y divide-slate-200">
+                        <!-- Section 1 หลักสูตร -->
+                        <tr class="bg-emerald-50/50">
+                            <td class="p-3 border border-slate-200 font-bold text-center align-middle text-emerald-800" rowspan="6">หลักสูตร</td>
+                            <td class="p-3 border border-slate-200 text-center">1</td>
+                            <td class="p-3 border border-slate-200">หลักสูตรตรงกับความสนใจของท่าน</td>
+                            <td id="avg_s1_q1" class="p-3 border border-slate-200 text-center font-bold">0.00</td>
+                            <td id="lbl_s1_q1" class="p-3 border border-slate-200 text-center text-xs font-semibold">ปรับปรุง</td>
+                        </tr>
+                        <tr class="bg-emerald-50/50">
+                            <td class="p-3 border border-slate-200 text-center">2</td>
+                            <td class="p-3 border border-slate-200">เนื้อหาการอบรมสอดคล้องกับวัตถุประสงค์ของหลักสูตร</td>
+                            <td id="avg_s1_q2" class="p-3 border border-slate-200 text-center font-bold">0.00</td>
+                            <td id="lbl_s1_q2" class="p-3 border border-slate-200 text-center text-xs font-semibold">ปรับปรุง</td>
+                        </tr>
+                        <tr class="bg-emerald-50/50">
+                            <td class="p-3 border border-slate-200 text-center">3</td>
+                            <td class="p-3 border border-slate-200">เอกสารหรือสื่อประกอบสอดคล้องกับวัตถุประสงค์ของหลักสูตร</td>
+                            <td id="avg_s1_q3" class="p-3 border border-slate-200 text-center font-bold">0.00</td>
+                            <td id="lbl_s1_q3" class="p-3 border border-slate-200 text-center text-xs font-semibold">ปรับปรุง</td>
+                        </tr>
+                        <tr class="bg-emerald-50/50">
+                            <td class="p-3 border border-slate-200 text-center">4</td>
+                            <td class="p-3 border border-slate-200">ท่านสามารถนำความรูที่ได้ไปใช้ประโยชน์ต่อตนเองและหน่วยงาน</td>
+                            <td id="avg_s1_q4" class="p-3 border border-slate-200 text-center font-bold">0.00</td>
+                            <td id="lbl_s1_q4" class="p-3 border border-slate-200 text-center text-xs font-semibold">ปรับปรุง</td>
+                        </tr>
+                        <tr class="bg-emerald-50/50">
+                            <td class="p-3 border border-slate-200 text-center">5</td>
+                            <td class="p-3 border border-slate-200">ความรู้ความเข้าใจที่ท่านได้รับหลังจบการอบรม</td>
+                            <td id="avg_s1_q5" class="p-3 border border-slate-200 text-center font-bold">0.00</td>
+                            <td id="lbl_s1_q5" class="p-3 border border-slate-200 text-center text-xs font-semibold">ปรับปรุง</td>
+                        </tr>
+                        <tr class="bg-emerald-50/50">
+                            <td class="p-3 border border-slate-200 text-center">6</td>
+                            <td class="p-3 border border-slate-200">เวลาที่ใช้ในการอบรม</td>
+                            <td id="avg_s1_q6" class="p-3 border border-slate-200 text-center font-bold">0.00</td>
+                            <td id="lbl_s1_q6" class="p-3 border border-slate-200 text-center text-xs font-semibold">ปรับปรุง</td>
+                        </tr>
+
+                        <!-- Section 2 วิทยากร -->
+                        <tr class="bg-rose-50/40">
+                            <td class="p-3 border border-slate-200 font-bold text-center align-middle text-rose-800" rowspan="6">วิทยากร</td>
+                            <td class="p-3 border border-slate-200 text-center">1</td>
+                            <td class="p-3 border border-slate-200">มีความรู้และประสบการณ์ตรงกับหลักสูตรที่สอน</td>
+                            <td id="avg_s2_q1" class="p-3 border border-slate-200 text-center font-bold">0.00</td>
+                            <td id="lbl_s2_q1" class="p-3 border border-slate-200 text-center text-xs font-semibold">ปรับปรุง</td>
+                        </tr>
+                        <tr class="bg-rose-50/40">
+                            <td class="p-3 border border-slate-200 text-center">2</td>
+                            <td class="p-3 border border-slate-200">มีเทคนิคและวิธีการฝึกอบรมที่น่าสนใจ เข้าใจง่าย ก่อเกิดการเรียนรู้</td>
+                            <td id="avg_s2_q2" class="p-3 border border-slate-200 text-center font-bold">0.00</td>
+                            <td id="lbl_s2_q2" class="p-3 border border-slate-200 text-center text-xs font-semibold">ปรับปรุง</td>
+                        </tr>
+                        <tr class="bg-rose-50/40">
+                            <td class="p-3 border border-slate-200 text-center">3</td>
+                            <td class="p-3 border border-slate-200">มีการอธิบายและยกตัวอย่างได้ชัดเจน</td>
+                            <td id="avg_s2_q3" class="p-3 border border-slate-200 text-center font-bold">0.00</td>
+                            <td id="lbl_s2_q3" class="p-3 border border-slate-200 text-center text-xs font-semibold">ปรับปรุง</td>
+                        </tr>
+                        <tr class="bg-rose-50/40">
+                            <td class="p-3 border border-slate-200 text-center">4</td>
+                            <td class="p-3 border border-slate-200">ลำดับการบรรยายเนื้อหาเข้าใจง่าย ต่อเนื่อง</td>
+                            <td id="avg_s2_q4" class="p-3 border border-slate-200 text-center font-bold">0.00</td>
+                            <td id="lbl_s2_q4" class="p-3 border border-slate-200 text-center text-xs font-semibold">ปรับปรุง</td>
+                        </tr>
+                        <tr class="bg-rose-50/40">
+                            <td class="p-3 border border-slate-200 text-center">5</td>
+                            <td class="p-3 border border-slate-200">วิทยากรมีการตอบข้อซักถามได้ตรงประเด็น</td>
+                            <td id="avg_s2_q5" class="p-3 border border-slate-200 text-center font-bold">0.00</td>
+                            <td id="lbl_s2_q5" class="p-3 border border-slate-200 text-center text-xs font-semibold">ปรับปรุง</td>
+                        </tr>
+                        <tr class="bg-rose-50/40">
+                            <td class="p-3 border border-slate-200 text-center">6</td>
+                            <td class="p-3 border border-slate-200">การรักษาเวลาของวิทยากร</td>
+                            <td id="avg_s2_q6" class="p-3 border border-slate-200 text-center font-bold">0.00</td>
+                            <td id="lbl_s2_q6" class="p-3 border border-slate-200 text-center text-xs font-semibold">ปรับปรุง</td>
+                        </tr>
+
+                        <!-- Section 3 สถานที่ -->
+                        <tr class="bg-amber-50/40">
+                            <td class="p-3 border border-slate-200 font-bold text-center align-middle text-amber-800" rowspan="4">สถานที่</td>
+                            <td class="p-3 border border-slate-200 text-center">1</td>
+                            <td class="p-3 border border-slate-200">ความพร้อมของสถานที่อบรมและสภาแวดล้อมโดยรอบ</td>
+                            <td id="avg_s3_q1" class="p-3 border border-slate-200 text-center font-bold">0.00</td>
+                            <td id="lbl_s3_q1" class="p-3 border border-slate-200 text-center text-xs font-semibold">ปรับปรุง</td>
+                        </tr>
+                        <tr class="bg-amber-50/40">
+                            <td class="p-3 border border-slate-200 text-center">2</td>
+                            <td class="p-3 border border-slate-200">ความพร้อมของอุปกรณ์โสตทัศนูปกรณ์ เช่น ไมโครโฟน ลำโพง จอภาพ</td>
+                            <td id="avg_s3_q2" class="p-3 border border-slate-200 text-center font-bold">0.00</td>
+                            <td id="lbl_s3_q2" class="p-3 border border-slate-200 text-center text-xs font-semibold">ปรับปรุง</td>
+                        </tr>
+                        <tr class="bg-amber-50/40">
+                            <td class="p-3 border border-slate-200 text-center">3</td>
+                            <td class="p-3 border border-slate-200">ความพึงพอใจต่ออาหาร</td>
+                            <td id="avg_s3_q3" class="p-3 border border-slate-200 text-center font-bold">0.00</td>
+                            <td id="lbl_s3_q3" class="p-3 border border-slate-200 text-center text-xs font-semibold">ปรับปรุง</td>
+                        </tr>
+                        <tr class="bg-amber-50/40">
+                            <td class="p-3 border border-slate-200 text-center">4</td>
+                            <td class="p-3 border border-slate-200">ความพึงพอใจต่อของว่างและเครื่องดื่ม</td>
+                            <td id="avg_s3_q4" class="p-3 border border-slate-200 text-center font-bold">0.00</td>
+                            <td id="lbl_s3_q4" class="p-3 border border-slate-200 text-center text-xs font-semibold">ปรับปรุง</td>
+                        </tr>
+
+                        <!-- Section 4 HRD -->
+                        <tr class="bg-blue-50/40">
+                            <td class="p-3 border border-slate-200 font-bold text-center align-middle text-blue-800" rowspan="2">HRD</td>
+                            <td class="p-3 border border-slate-200 text-center">1</td>
+                            <td class="p-3 border border-slate-200">การติดต่อประสานงานก่อนเข้ารับการฝึกอบรม</td>
+                            <td id="avg_s4_q1" class="p-3 border border-slate-200 text-center font-bold">0.00</td>
+                            <td id="lbl_s4_q1" class="p-3 border border-slate-200 text-center text-xs font-semibold">ปรับปรุง</td>
+                        </tr>
+                        <tr class="bg-blue-50/40">
+                            <td class="p-3 border border-slate-200 text-center">2</td>
+                            <td class="p-3 border border-slate-200">การบริการและการอำนวยความสะดวก</td>
+                            <td id="avg_s4_q2" class="p-3 border border-slate-200 text-center font-bold">0.00</td>
+                            <td id="lbl_s4_q2" class="p-3 border border-slate-200 text-center text-xs font-semibold">ปรับปรุง</td>
+                        </tr>
+
+                        <!-- รวมทั้งหมด -->
+                        <tr class="bg-slate-800 text-white font-bold">
+                            <td class="p-3 border border-slate-700 text-center" colspan="3">รวมเฉลี่ยภาพรวมทั้งหมด</td>
+                            <td id="avg_total" class="p-3 border border-slate-700 text-center text-lg">0.00</td>
+                            <td id="lbl_total" class="p-3 border border-slate-700 text-center text-sm">ปรับปรุง</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ข้อแนะนำจำลองข้อมูลสำหรับทดสอบ -->
+            <div class="p-4 bg-indigo-50 border border-indigo-100 rounded-xl text-xs text-indigo-800">
+                💡 <b>คำแนะนำสำหรับทดสอบระบบหลังบ้าน:</b> คุณสามารถลองสลับไปหน้าทำแบบประเมิน ติ๊กคะแนนแล้วกดส่งสัก 2-3 รอบ ข้อมูลจะมาสะสมและคำนวณหาค่าเฉลี่ยอัปเดตบนตารางนี้ทันที หรือหากต้องการจำลองสถิติเร็วๆ สามารถกดปุ่มสุ่มข้อมูลจำลองเพื่อดูสถิติได้เลยครับ 
+                <button onclick="injectMockData()" class="mt-2 block bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1 px-3 rounded cursor-pointer">⚡ สุ่มจำลองข้อมูลผู้ประเมิน 16 คน (แบบในรูปตัวอย่าง)</button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- JavaScript ลอจิกการเก็บข้อมูล คอนฟิกหลักสูตร และส่งออก Excel -->
+    <script>
+        // โครงสร้างข้อมูลคำถามทั้งหมด
+        const formSchema = {
+            s1: { name: 'หลักสูตร', count: 6 },
+            s2: { name: 'วิทยากร', count: 6 },
+            s3: { name: 'สถานที่', count: 4 },
+            s4: { name: 'HRD', count: 2 }
+        };
+
+        // โหลดข้อมูลเดิมจาก localStorage (ถ้ามี)
+        let submissions = JSON.parse(localStorage.getItem('eval_submissions')) || [];
+        let courseConfig = JSON.parse(localStorage.getItem('eval_course_config')) || {
+            name: "การปฏิบัติงานบนที่สูง สำหรับผู้ปฏิบัติงาน รุ่น 1",
+            date: "19/03/2026"
+        };
+
+        // เริ่มต้นโปรแกรม
+        window.onload = function() {
+            applyCourseConfig();
+            calculateAndRenderDashboard();
+        };
+
+        // สลับแท็บ หน้าส่งแบบประเมิน กับ หน้าแดชบอร์ดหลังบ้าน
+        function switchTab(tab) {
+            const formTab = document.getElementById('formTab');
+            const dashboardTab = document.getElementById('dashboardTab');
+            const navFormBtn = document.getElementById('navFormBtn');
+            const navDashBtn = document.getElementById('navDashBtn');
+
+            if (tab === 'form') {
+                formTab.classList.remove('hidden');
+                dashboardTab.classList.add('hidden');
+                navFormBtn.className = "flex-1 py-2 px-4 rounded-lg font-bold text-sm transition duration-200 bg-indigo-600 text-white cursor-pointer";
+                navDashBtn.className = "flex-1 py-2 px-4 rounded-lg font-bold text-sm transition duration-200 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer";
+            } else {
+                formTab.classList.add('hidden');
+                dashboardTab.classList.remove('hidden');
+                navFormBtn.className = "flex-1 py-2 px-4 rounded-lg font-bold text-sm transition duration-200 bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer";
+                navDashBtn.className = "flex-1 py-2 px-4 rounded-lg font-bold text-sm transition duration-200 bg-indigo-600 text-white cursor-pointer";
+                calculateAndRenderDashboard();
+            }
+        }
+
+        // อัปเดตข้อมูลหลักสูตรที่หลังบ้านคีย์เข้ามา
+        function updateCourseInfo() {
+            courseConfig.name = document.getElementById('inputCourseName').value;
+            courseConfig.date = document.getElementById('inputCourseDate').value;
+            localStorage.setItem('eval_course_config', JSON.stringify(courseConfig));
+            applyCourseConfig();
+            alert('อัปเดตข้อมูลชื่อหลักสูตรเรียบร้อยแล้ว!');
+        }
+
+        function applyCourseConfig() {
+            document.getElementById('displayCourseName').innerText = courseConfig.name;
+            document.getElementById('displayCourseDate').innerText = "วันที่อบรม: " + courseConfig.date;
+            document.getElementById('inputCourseName').value = courseConfig.name;
+            document.getElementById('inputCourseDate').value = courseConfig.date;
+        }
+
+        // แปลผลคะแนนเฉลี่ยตามเกณฑ์เงื่อนไข
+        function getInterpretation(score) {
+            if (score >= 3.51 && score <= 4.00) return { text: "ดีมาก", colorClass: "text-emerald-700 bg-emerald-100 border border-emerald-300 rounded px-2 py-0.5" };
+            if (score >= 2.51 && score <= 3.50) return { text: "ดี", colorClass: "text-blue-700 bg-blue-100 border border-blue-300 rounded px-2 py-0.5" };
+            if (score >= 1.51 && score <= 2.50) return { text: "พอใช้", colorClass: "text-amber-700 bg-amber-100 border border-amber-300 rounded px-2 py-0.5" };
+            if (score >= 1.00 && score <= 1.50) return { text: "ปรับปรุง", colorClass: "text-rose-700 bg-rose-100 border border-rose-300 rounded px-2 py-0.5" };
+            return { text: "- ไม่มีข้อมูล -", colorClass: "text-slate-400" };
+        }
+
+        // ฟังชันก์ดึงคะแนนและบันทึกข้อมูลเมื่อผู้ใช้กดส่งแบบประเมิน
+        document.getElementById('evaluationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            let dataRecord = {};
+            // วนลูปเก็บข้อมูลทุกข้อ
+            for (let sec in formSchema) {
+                for (let i = 1; i <= formSchema[sec].count; i++) {
+                    let key = `${sec}_q${i}`;
+                    let selected = document.querySelector(`input[name="${key}"]:checked`);
+                    dataRecord[key] = selected ? parseInt(selected.value) : 0;
+                }
+            }
+
+            // เพิ่มเข้าสู่ชุดข้อมูลจำลองหลังบ้าน
+            submissions.push(dataRecord);
+            localStorage.setItem('eval_submissions', JSON.stringify(submissions));
+
+            alert('🎉 บันทึกแบบประเมินของคุณสำเร็จแล้ว! ระบบได้ส่งข้อมูลไปยังภาพรวมแดชบอร์ดหลังบ้านเรียบร้อย');
+            document.getElementById('evaluationForm').reset();
+            
+            // สลับหน้าไปดูแดชบอร์ดทันที
+            switchTab('dash');
+        });
+
+        // คำนวณค่าเฉลี่ยและแสดงผลลัพธ์บนตารางแดชบอร์ดหลังบ้าน
+        function calculateAndRenderDashboard() {
+            const count = submissions.length;
+            document.getElementById('respondentCount').innerText = count;
+
+            let grandTotalSum = 0;
+            let totalQuestionsCount = 0;
+
+            // วนลูปคำนวณเฉลี่ยรายข้อ
+            for (let sec in formSchema) {
+                for (let i = 1; i <= formSchema[sec].count; i++) {
+                    let key = `${sec}_q${i}`;
+                    let avg = 0;
+
+                    if (count > 0) {
+                        let questionSum = submissions.reduce((sum, item) => sum + (item[key] || 0), 0);
+                        avg = questionSum / count;
+                        grandTotalSum += avg;
+                        totalQuestionsCount++;
+                    }
+
+                    // แสดงคะแนนและป้ายคำแปลผลในช่อง ID
+                    document.getElementById(`avg_${key}`).innerText = avg.toFixed(2);
+                    let interp = getInterpretation(avg);
+                    let labelEl = document.getElementById(`lbl_${key}`);
+                    labelEl.innerText = interp.text;
+                    labelEl.className = `p-3 border border-slate-200 text-center text-xs font-bold ${interp.colorClass}`;
+                }
+            }
+
+            // คำนวณสรุปรวมทั้งหมดด้านล่างสุดของตาราง
+            let totalAvg = totalQuestionsCount > 0 ? (grandTotalSum / totalQuestionsCount) : 0;
+            document.getElementById('avg_total').innerText = totalAvg.toFixed(2);
+            document.getElementById('lbl_total').innerText = getInterpretation(totalAvg).text;
+        }
+
+        // ล้างข้อมูลเพื่อเริ่มประเมินรุ่นใหม่
+        function clearData() {
+            if (confirm('คุณต้องการลบสถิติข้อมูลผู้ประเมินทั้งหมดในระบบใช่หรือไม่?')) {
+                submissions = [];
+                localStorage.setItem('eval_submissions', JSON.stringify(submissions));
+                calculateAndRenderDashboard();
+            }
+        }
+
+        // ฟังก์ชันสุ่มชุดข้อมูลจำลองจำนวน 16 คนให้มีค่าเฉลี่ยตรงกับสถิติในรูปภาพเพื่อความรวดเร็วในการรีวิวทดสอบหน้าตาแดชบอร์ด
+        function injectMockData() {
+            submissions = [];
+            // จำลองคนตอบ 16 คน กระจายคะแนนให้ได้ค่าเฉลี่ยใกล้เคียงตัวอย่างจริง
+            for(let p=0; p<16; p++) {
+                let rec = {};
+                // สุ่มคะแนนเฉลี่ยค่อนไปทางดีและดีมาก (3 - 4 คะแนน) เพื่อให้คะแนนรวมตกที่เกรดดีมาก
+                for(let sec in formSchema) {
+                    for(let i=1; i<=formSchema[sec].count; i++) {
+                        rec[`${sec}_q${i}`] = (Math.random() > 0.3) ? 4 : 3;
+                    }
+                }
+                // แทรกข้อพิเศษแอบมีช่องพอใช้หลุดไป 1-2 ข้อตามภาพจริง
+                if (p === 0) rec['s3_q1'] = 2; 
+                if (p === 1) rec['s4_q1'] = 2;
+                submissions.push(rec);
+            }
+            localStorage.setItem('eval_submissions', JSON.stringify(submissions));
+            calculateAndRenderDashboard();
+            alert('⚡ ทำการจำลองข้อมูลตัวอย่างผู้ประเมินจำนวน 16 คนเข้าสู่ตารางสรุปผลแล้ว!');
+        }
+
+        // ส่งออกข้อมูลตารางแดชบอร์ดสรุปผลเฉลี่ยออกมาเป็นไฟล์ Excel ด้วย SheetJS (.xlsx)
+        function downloadExcel() {
+            const table = document.getElementById("summaryExcelTable");
+            const wb = XLSX.utils.table_to_book(table, { sheet: "สรุปผลค่าเฉลี่ย" });
+            
+            // ตั้งชื่อไฟล์ตามชื่อหลักสูตรที่คุณระบุไว้
+            const fileName = `รายงานสรุปผลประเมิน_${courseConfig.name.replace(/\s+/g, '_')}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+        }
+    </script>
+</body>
+</html>
